@@ -11,10 +11,25 @@ interface NavbarProps {
 export default function Navbar({ darkMode, setDarkMode }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Simple function: Just closes the menu.
-  // We let the browser handle the scrolling via CSS (scroll-behavior: smooth).
-  const handleLinkClick = () => {
+  // ⚡️ FINAL FIX: Timeout + Manual Calculation
+  const handleScroll = (id: string) => {
+    // 1. Close the mobile menu first
     setIsOpen(false);
+
+    // 2. Wait 200ms for the menu to close, THEN scroll
+    setTimeout(() => {
+      const element = document.getElementById(id);
+      if (element) {
+        const headerOffset = 85; // Height of your fixed header
+        const elementPosition = element.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.scrollY - headerOffset;
+
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: "smooth",
+        });
+      }
+    }, 200);
   };
 
   const scrollToTop = () => {
@@ -42,19 +57,18 @@ export default function Navbar({ darkMode, setDarkMode }: NavbarProps) {
         {/* DESKTOP MENU */}
         <div className="hidden md:flex items-center gap-6">
           {["About", "Experience", "Projects", "Contact"].map((item) => (
-            <a
+            <button
               key={item}
-              href={`#${item.toLowerCase()}`}
-              className={`text-sm font-medium transition-colors ${
+              onClick={() => handleScroll(item.toLowerCase())}
+              className={`text-sm font-medium transition-colors cursor-pointer ${
                 darkMode
                   ? "text-gray-300 hover:text-cyan-400"
                   : "text-gray-600 hover:text-purple-600"
               }`}
             >
               {item}
-            </a>
+            </button>
           ))}
-
           <button
             onClick={() => setDarkMode(!darkMode)}
             className={`p-2 rounded-lg transition-colors ${
@@ -75,9 +89,7 @@ export default function Navbar({ darkMode, setDarkMode }: NavbarProps) {
         <div className="flex items-center gap-4 md:hidden">
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className={`p-2 rounded-lg ${
-              darkMode ? "bg-gray-800" : "bg-gray-200"
-            }`}
+            className={`p-2 rounded-lg ${darkMode ? "bg-gray-800" : "bg-gray-200"}`}
           >
             {darkMode ? (
               <Sun className="w-4 h-4" />
@@ -85,14 +97,9 @@ export default function Navbar({ darkMode, setDarkMode }: NavbarProps) {
               <Moon className="w-4 h-4" />
             )}
           </button>
-
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className={`p-2 rounded-lg ${
-              darkMode
-                ? "text-white hover:bg-gray-800"
-                : "text-black hover:bg-gray-200"
-            }`}
+            className={`p-2 rounded-lg ${darkMode ? "text-white hover:bg-gray-800" : "text-black hover:bg-gray-200"}`}
           >
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -114,18 +121,17 @@ export default function Navbar({ darkMode, setDarkMode }: NavbarProps) {
           >
             <div className="flex flex-col p-4 space-y-2">
               {["About", "Experience", "Projects", "Contact"].map((item) => (
-                <a
+                <button
                   key={item}
-                  href={`#${item.toLowerCase()}`}
-                  onClick={handleLinkClick} // ONLY close the menu
-                  className={`block w-full text-left py-3 px-4 rounded-lg transition-colors text-lg font-medium ${
+                  onClick={() => handleScroll(item.toLowerCase())}
+                  className={`block w-full text-left py-3 px-4 rounded-lg transition-colors text-lg font-medium cursor-pointer ${
                     darkMode
                       ? "text-gray-300 hover:bg-gray-800 hover:text-cyan-400"
                       : "text-gray-600 hover:bg-gray-100 hover:text-purple-600"
                   }`}
                 >
                   {item}
-                </a>
+                </button>
               ))}
             </div>
           </motion.div>

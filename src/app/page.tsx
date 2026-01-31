@@ -72,6 +72,7 @@ export default function Portfolio() {
   return (
     // FIX: Removed 'overflow-hidden' from this line so scrolling works!
     <div
+      // ✅ CHANGE IT TO THIS (GOOD)
       className={`min-h-screen transition-colors duration-500 ${
         darkMode ? "bg-black text-white" : "bg-white text-gray-900"
       } relative`}
